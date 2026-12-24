@@ -1,0 +1,33 @@
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="GearLab — конструктор зубчастих передач і редукторів. Креслення, 3D-моделі, STEP, STL, 3MF, DWG, DXF та SVG.">
+<meta name="theme-color" content="#174e83"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23174e83'/%3E%3Cpath stroke='white' stroke-width='4' fill='none' d='M16 4 26 10V22L16 28 6 22V10Z'/%3E%3Ccircle fill='%23ffedac' cx='16' cy='16' r='4'/%3E%3C/svg%3E"><title>GearLab · Конструктор редукторів</title>
+<style>/*fonts*/
+/*theme*/</style></head><body>
+<header><button id="mobile" class="ico" data-i="menu" title="Налаштування"></button>
+<div id="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><mask id="logocut" maskUnits="userSpaceOnUse" x="0" y="0" width="40" height="40"><rect width="40" height="40" fill="#fff"/><path style="fill:#000" d="M20 9 29.6 14.6V25.4L20 31 10.4 25.4V14.6Z"/></mask><g mask="url(#logocut)"><polygon fill="currentColor" points="16.12,5.51 16.87,0.25 23.13,0.25 23.88,5.51 27.50,7.01 31.76,3.82 36.18,8.24 32.99,12.50 34.49,16.12 39.75,16.87 39.75,23.13 34.49,23.88 32.99,27.50 36.18,31.76 31.76,36.18 27.50,32.99 23.88,34.49 23.13,39.75 16.87,39.75 16.12,34.49 12.50,32.99 8.24,36.18 3.82,31.76 7.01,27.50 5.51,23.88 0.25,23.13 0.25,16.87 5.51,16.12 7.01,12.50 3.82,8.24 8.24,3.82 12.50,7.01"/></g><path style="fill:var(--a)" d="M20 15 24.5 17.5V22.5L20 25 15.5 22.5V17.5Z"/></svg>GearLab</div>
+<i></i><button id="namebtn" title="Перейменувати проєкт"><span id="project"></span><span data-i="edit"></span></button><div class="spacer"></div>
+<button class="ico" id="undo" data-i="undo" title="Скасувати (Ctrl+Z)"></button><button class="ico" id="redo" data-i="redo" title="Повторити (Ctrl+Y)"></button><i></i>
+<button class="ico" id="share" data-i="share" title="Поділитися посиланням"></button><button id="lang" title="Мова / Language">EN</button><button class="ico" id="help" data-i="help" title="Довідка"></button><button class="ico" id="open" data-i="folder" title="Відкрити проєкт"></button>
+<span id="draftState" role="status" hidden></span><button class="outline" id="save" title="Зберегти проєкт .gl" data-i="save"><span>Зберегти .gl</span></button><button class="primary" id="exp" data-i="down">Експорт</button></header>
+<main><aside><section><div class="subhead"><h2 data-i="tiles">Тип передачі</h2><span class="spacer"></span><button id="samples">Приклади<span data-i="chev"></span></button></div><button id="kind" title="Вибрати тип передачі"></button></section>
+<section><div id="tabs"></div><div id="derived" role="status" hidden></div><div id="fields"></div>
+<div id="note" role="status"></div>
+<details id="coord"><summary>Координати збірки<span class="spacer"></span><span data-i="chev"></span></summary><div id="extra"></div></details>
+<div id="bottomRow"><button id="reset" data-i="reset">Скинути</button><button id="docs">Довідка</button></div>
+</section></aside>
+<div id="workspace"><div id="view">
+<canvas id="grid"></canvas><canvas id="flat" aria-label="Креслення редуктора"></canvas><canvas id="solid" hidden aria-label="Об'ємна модель"></canvas>
+<canvas id="annotation" hidden aria-hidden="true"></canvas><div id="dimension" role="status" hidden></div>
+<div id="tools" class="row"><div class="bar"><button id="two" class="on">2D</button><button id="three">3D</button></div><div class="stack"><button id="cutToggle" hidden aria-pressed="false">Переріз</button><button id="layers" class="square" data-i="layers"><span>Вигляд</span><span data-i="chev"></span></button><button id="full" class="square ico" data-i="full" title="Розгорнути креслення (F)"></button></div></div>
+<div id="cutPanel" hidden>
+ <select id="cutAxis" aria-label="Вісь перерізу"><option value="0">X</option><option value="1" selected>Y</option><option value="2">Z</option></select>
+ <input id="cutPos" type="range" min="-100" max="100" step=".25" value="0" aria-label="Положення перерізу">
+ <button id="cutValue" title="До центра">0 мм</button><button id="cutFlip" data-i="reverse" title="Змінити бік перерізу" aria-pressed="false"></button>
+</div>
+<div class="foot"><div></div><div class="bar" id="player"><button class="ico" id="home" data-i="reset" title="На початок"></button><button id="play" class="ico" data-i="play" title="Запустити (пробіл)"></button><button class="ico" id="dir" data-i="reverse" title="Змінити напрямок"></button><i></i><button id="speed"><b>30</b> об/хв<span data-i="chev"></span></button></div>
+<div id="zoom" class="bar"><button class="ico" id="minus" data-i="minus" title="Віддалити"></button><button id="percent" title="Масштаб 100%">100%</button><button class="ico" id="plus" data-i="plus" title="Наблизити"></button><i></i><button class="ico" id="fit" data-i="fit" title="Вписати модель"></button></div></div>
+<div id="err" hidden></div><div id="toast" hidden></div>
+</div><div id="metrics"></div></div></main>
+<dialog id="modal"><div class="row"><h2></h2><button id="close" class="ico" data-i="cross" title="Закрити"></button></div><div id="content"></div></dialog>
+<div id="popup" hidden></div><input type="file" id="file" accept=".gl,.json" hidden>
+<script>/*bundle*/</script></body></html>
+

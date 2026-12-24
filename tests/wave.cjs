@@ -1,0 +1,55 @@
+const {chromium}=require('playwright-core');
+const {pathToFileURL}=require('node:url');
+const path=require('node:path'),fs=require('node:fs'),assert=require('node:assert/strict');
+(async()=>{
+ const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL,headless:true,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+ try{
+  const page=await browser.newPage({locale:'uk-UA',viewport:{width:1460,height:920}});
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('dialog',d=>d.accept());
+  page.setDefaultTimeout(25000);
+  await page.goto(pathToFileURL(path.resolve('index.html')).href);
+  await page.click('#kind');await page.click('[data-type="4"]');
+  const select=i=>page.click('[data-i2="'+(i?1:2)+'"][data-role="1"]');
+  const metrics=()=>page.innerText('#metrics');
+  assert.match(await metrics(),/40 : 1/);
+  await page.click('#speed');await page.click('[data-r="15"]');
+  assert.match(await metrics(),/-0,375/);
+  await select(1);
+  assert.match(await metrics(),/41 : 1/);
+  assert.match(await metrics(),/Вихід · вінець/);
+  assert.match(await metrics(),/\n0,366/);
+  await page.click('#dir');assert.match(await metrics(),/-0,366/);
+  await page.click('#dir');
+  await page.click('#undo');await page.click('#undo');await page.click('#undo');
+  assert.match(await metrics(),/40 : 1/);
+  await page.click('#redo');assert.match(await metrics(),/41 : 1/);
+  await page.click('#play');await page.waitForTimeout(780);
+  if(process.env.GEARLAB_CAPTURE)await page.screenshot({path:'../wave28-main.png'});
+  await page.click('#play');
+  await page.click('#three');await page.waitForTimeout(500);
+  if(process.env.GEARLAB_CAPTURE)await page.screenshot({path:'../wave28-3d.png'});
+  await page.click('#tabs button:nth-child(4)');
+  assert.match(await page.innerText('#report'),/Хід вінця/);
+  await page.click('#tabs button:first-child');
+  const download=page.waitForEvent('download');
+  await page.click('#save');
+  const bytes=fs.readFileSync(await (await download).path());
+  assert.equal(JSON.parse(bytes).params.fixed,1);
+  await page.reload();await page.waitForSelector('[data-i2="1"][data-role="1"].on');
+  await select(0);
+  await page.setInputFiles('#file',{name:'wave.gl',mimeType:'application/json',buffer:bytes});
+  await page.waitForSelector('[data-i2="1"][data-role="1"].on');
+  await page.setInputFiles('#file','examples/StrainWave-50-1.gl');
+  await page.waitForSelector('[data-i2="2"][data-role="1"].on');
+  assert.match(await metrics(),/50 : 1/);
+  await page.setInputFiles('#file','examples/StrainWave-41-1.gl');
+  await page.waitForSelector('[data-i2="1"][data-role="1"].on');
+  assert.match(await metrics(),/41 : 1/);
+  await page.click('#lang');
+  assert.match(await page.innerText('#fields'),/Flexspline/i);
+  assert.deepEqual(errors,[]);
+  console.log('Both strain-wave modes, 2D/3D, reversal, play, save, reload and old projects passed.');
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})
