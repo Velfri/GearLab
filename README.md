@@ -142,3 +142,9 @@ npm run build
 The tests verify mesh watertightness, shaft geometry and export, chain clearances, kinematics, and the examples located in the `examples/` folder. The build process embeds styles, libraries, and fonts into `index.html`. If you make changes to the `src/` directory, please update this file along with the source code.
 
 Dependencies are listed in [package.json](package.json). Licenses for third-party libraries and fonts are collected in [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt).
+
+## Use and attribution
+
+You may freely use, copy, modify, and share the original parts of GearLab for any purpose, including commercially. I would appreciate a mention as the author of GearLab, but it is not required.
+
+Third-party components remain subject to their own licenses.
