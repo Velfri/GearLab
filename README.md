@@ -1,6 +1,6 @@
 # GearLab
 
-[Open GearLab](https://velfri.github.io/GearLab/)
+[Open GearLab](https://velfri.github.io/GearLab/) | [English](README.en.md)
 
 GearLab is a mechanical transmission design tool with 2D drawings, 3D animation, and export to STEP, STL, 3MF, SVG, DXF and DWG. The interface is available in English and Ukrainian.
 
