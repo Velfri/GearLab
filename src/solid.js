@@ -73,14 +73,32 @@ export function world(g,[x,y,z]){
  let [X,Y,Z]=g.mount||[g.x,-g.y,g.cz];
  return g.cross?[X+z,Y+v,Z-u]:[X+u,Y+v,Z+z]
 }
+function bandSteps(g,L,band,preview){
+ if(L.sh.r||band[2])return 1;
+ const turn=abs((band[1]-band[0])*(g.twist||0));
+ return max(1,Math.ceil(turn/(preview?.06:min(.045,Math.sqrt(.012/g.r)))))
+}
+// Two triangles per side quad. A planar cap with V boundary samples
+// and H holes contributes V + 2H - 2 triangles, without allocating a mesh.
+export function triangleCount(parts){
+ let count=0;
+ for(const g of parts){
+  const contours=loops(g);
+  count+=4*(contours.length-2);
+  for(const L of contours){
+   const rows=1+L.bands.reduce((n,b)=>n+bandSteps(g,L,b,false),0);
+   count+=2*L.ps.length*rows
+  }
+ }
+ return count
+}
 export function mesh(g,preview=false){
  let pos=[],idx=[],ends=[[],[]],xy=[[],[]],holes=[];
  for(let L of loops(g)){
   let n=L.ps.length,prev;
   if(L.inner)holes.push(ends[0].length);
   for(let band of L.bands){
-   let turn=abs((band[1]-band[0])*(g.twist||0));
-   let steps=L.sh.r||band[2]?1:max(1,Math.ceil(turn/(preview?.06:min(.045,Math.sqrt(.012/g.r)))));
+   const steps=bandSteps(g,L,band,preview);
    for(let k=prev?1:0;k<=steps;k++){
     const row=pos.length/3;
     for(let j=0;j<n;j++){

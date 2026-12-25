@@ -4,7 +4,26 @@ import {build,layout,tau} from '../src/model.js';
 import {draftStore,dependencyChange,beforeExit} from '../src/recovery.js';
 import {stepProfiles,stepFile} from '../src/step.js';
 import {bearingSeat,migrateSeat} from '../src/bearings.js';
-import {mesh} from '../src/solid.js';
+import {mesh,triangleCount} from '../src/solid.js';
+{
+ const v={...preset(0),m:1,s:14,p:14,n:4,a:18,b:8.6,b2:6.1,j:0,root:.2,align:0,h:9,w:3,plate:1,th:4.5,sep:.1};
+ const m=build(v),q=stepProfiles(v,m,.01);
+ assert(m.fit.collision);
+ assert.equal(triangleCount(m.parts),28044);
+ assert.equal(triangleCount(q.model.parts),12868);
+ const step=stepFile(layout(q.model,'all'),q);
+ assert(!step.includes('B_SPLINE_SURFACE_WITH_KNOTS'));
+ assert.equal(step.match(/MANIFOLD_SOLID_BREP/g).length,7);
+ assert(step.includes('CYLINDRICAL_SURFACE'));
+ for(const cfg of [v,{...v,j:.16},...Array.from({length:12},(_,i)=>preset(i)),...[1,2,3].map(form=>({...preset(0),form}))]){
+  const scene=build(cfg);
+  if(cfg.s===14&&cfg.j===.16)assert(!scene.fit.collision);
+  for(const model of [scene,stepProfiles(cfg,scene,.01).model]){
+   for(const part of model.parts)assert.equal(triangleCount([part]),mesh(part).idx.length/3,part.id)
+  }
+ }
+ console.log('STEP straight walls and mesh counts passed')
+}
 const memory=()=>{
  const entries=new Map();
  return {getItem:k=>entries.get(k)??null,setItem:(k,v)=>entries.set(k,v)}

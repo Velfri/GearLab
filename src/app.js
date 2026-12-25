@@ -9,7 +9,7 @@ import {special} from './special.js';
 import {types,order,preset,defs,forms,fields,bores,caption,toothed} from './config.js';
 import {tau,build,layout} from './model.js';
 import {svg,cad} from './export.js';
-import {stl,mf} from './solid.js';
+import {stl,mf,triangleCount} from './solid.js';
 import {stepProfiles,stepFile} from './step.js';
 import {icon,tile} from './icons.js';
 import {cam,resize,draw,mode3,pickPart} from './draw.js';
@@ -488,8 +488,7 @@ function exportDialog(){
  const risk=model.fit?.critical||[];
  let profiles;
  const currentModel=model;
- const stepPreview=()=>{
-  const target=Number($('stepAccuracy').value);
+ const stepPreview=(target=Number($('stepAccuracy').value))=>{
   if(profiles?.target!==target)profiles=stepProfiles(v,currentModel,target);
   return profiles
  };
@@ -497,6 +496,9 @@ function exportDialog(){
  openDialog('Експорт моделі','<div id="formats">'+Object.keys(helpFormat).map(s=>'<button>'+s.toUpperCase()+'</button>').join('')+'</div><p id="explain"></p><label for="target">Що експортувати</label><select id="target">'+options+'</select><p id="exnote"></p><button class="primary" id="download"></button>');
  $('target').insertAdjacentHTML('afterend','<div id="svgStyle" hidden><label for="svgMode">Подання SVG</label><select id="svgMode"><option value="filled">Заливка з отворами</option><option value="outline">Контури для різання</option></select></div>');
  $('explain').insertAdjacentHTML('afterend','<div id="stepOptions" hidden><label for="stepAccuracy">Цільова похибка профілю, мм</label><select id="stepAccuracy"><option>0.05</option><option selected>0.01</option><option>0.005</option><option>0.001</option></select><p id="stepResult"></p></div>');
+ $('stepOptions').insertAdjacentHTML('afterend','<div id="meshOptions" hidden><label for="meshQuality">Сітка для друку</label><select id="meshQuality"><option value="full">Як у моделі</option><option value="compact">Компактна · профіль 0,01 мм</option></select><p id="meshCount"></p></div>');
+ const meshFormat=()=>format==='3mf'||format==='stl';
+ const exportDetail=()=>format==='step'?stepPreview():meshFormat()&&$('meshQuality').value==='compact'?stepPreview(.01):null;
  if(risk.length){
   $('download').insertAdjacentHTML('beforebegin','<div class="riskNote" id="risk"><strong>Перетин профілів за цикл</strong><p>'+risk.map(p=>p.name+' ('+p.a.z+' / '+p.b.z+')').join('<br>')+'</p><label><input type="checkbox" id="acceptRisk"> Експортувати попри ризик</label></div>');
   $('acceptRisk').onchange=()=>{$('download').disabled=!$('acceptRisk').checked}
@@ -504,9 +506,20 @@ function exportDialog(){
  const note=()=>{
   if(risk.length){$('acceptRisk').checked=false;$('download').disabled=true}
   $('stepOptions').hidden=format!=='step';
+  $('meshOptions').hidden=!meshFormat();
+  if(meshFormat()){
+   const detail=exportDetail(),items=layout(detail?.model||model,$('target').value);
+   const amount=triangleCount(items);
+   const info=$('meshCount');
+   info.textContent='Трикутників ≈ '+amount.toLocaleString(locale());
+   if(amount>=1000000)info.textContent+='. Велика сітка. Спробуйте компактний профіль або окрему деталь.';
+   if(detail&&model.fit?.active&&$('target').value==='all')info.textContent+='. Для перевірки контакту виберіть «Як у моделі». Апроксимація може змінити малий зазор.';
+   info.classList.toggle('warning',amount>=1000000)
+  }
   if(format==='step'){
    const q=stepPreview();
    $('stepResult').textContent='Максимум за вибіркою для профілів моделі ≈ '+Number(q.measured.toFixed(6))+' мм. Перевірено хорди поперечних профілів. Просторові поверхні та деформації не оцінено.'
+   $('stepResult').textContent+=' Для друку у Bambu Studio виберіть 3MF. Сітку STEP створює імпортер.'
   }
   $('svgStyle').hidden=format!=='svg';
   const entire=$('target').value==='all',is3=['step','stl','3mf'].includes(format),complex=model.spatial||toothed.includes(v.type)&&v.form;
@@ -537,16 +550,17 @@ function exportDialog(){
   $('explain').textContent=helpFormat[f];$('download').innerHTML=icon('down')+'Завантажити '+f.toUpperCase();note()
  };
  for(let b of all('#formats button'))b.onclick=()=>select(b.textContent.toLowerCase());
- select(cam.mode===3&&['svg','dxf','dwg'].includes(format)?'step':format);$('target').onchange=note;
+ select(cam.mode===3&&['svg','dxf','dwg'].includes(format)?'3mf':format);$('target').onchange=note;
+ $('meshQuality').onchange=note;
  $('svgMode').onchange=note;$('stepAccuracy').onchange=note;
  click('download',async()=>{
   if(risk.length&&!$('acceptRisk').checked)return;
   const confirmedModel=model;
-  const btn=$('download'),target=$('target').value,f=format,detail=f==='step'?stepPreview():null,gs=layout(detail?.model||model,target);
+  const btn=$('download'),target=$('target').value,f=format,detail=exportDetail(),gs=layout(detail?.model||model,target);
   btn.disabled=true;btn.textContent='Створюю файл…';
   try{
    await new Promise(ok=>setTimeout(ok,28));
-   if(!modal.open||btn!==$('download')||model!==confirmedModel||target!==$('target').value||f!==format||risk.length&&!$('acceptRisk').checked)return;
+   if(!modal.open||btn!==$('download')||model!==confirmedModel||target!==$('target').value||f!==format||detail!==exportDetail()||risk.length&&!$('acceptRisk').checked)return;
    let cost=gs.reduce((acc,g)=>acc+(!g.outer.r?g.outer.length:g.holes[0]?.length||100)*(1+Math.abs(g.twist||0)*g.h*20),0);
    if(['step','stl','3mf'].includes(f)&&cost>1800000)throw Error('Модель завелика. Виберіть одну деталь або зменште ширину зубців.');
    const filled=$('svgMode').value==='filled';

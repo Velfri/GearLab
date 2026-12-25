@@ -77,6 +77,13 @@ for(const [uk,en] of Object.entries({
 }))D.set(uk,en);
 D.set('Довжина ременя','Belt length');
 D.set('За заданими діаметрами шківів, без поправки на товщину ременя й натяг.','Based on the specified pulley diameters, without allowance for belt thickness or tension.');
+D.set('Сітка для друку','Print mesh');
+D.set('Як у моделі','As modeled');
+D.set('Компактна · профіль 0,01 мм','Compact · 0.01 mm profile');
+D.set('Трикутників ≈','Triangles ≈');
+D.set('Велика сітка. Спробуйте компактний профіль або окрему деталь.','Large mesh. Try the compact profile or a single part.');
+D.set('Для перевірки контакту виберіть «Як у моделі». Апроксимація може змінити малий зазор.','Use “As modeled” to check contact. Approximation may change small gaps.');
+D.set('Для друку у Bambu Studio виберіть 3MF. Сітку STEP створює імпортер.','Choose 3MF for Bambu Studio. The importer meshes STEP files.');
 const L='А-Яа-яІіЇїЄєҐґ’';
 const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const re=new RegExp('(?<!['+L+'])(?:'+[...D.keys()].sort((a,b)=>b.length-a.length).map(esc).join('|')+')(?!['+L+'])','g');

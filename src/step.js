@@ -61,11 +61,21 @@ export function stepFile(gs,detail){
   const vtx=p=>{if(!vertices.has(p))vertices.set(p,add("VERTEX_POINT('',"+p+")"));return vertices.get(p)};
   function edge(ps,d=1,curve=null){
    const q=ps.map(pid);
+   if(!curve&&d===1&&q.length===2){
+    const delta=ps[1].map((x,i)=>x-ps[0][i]),length=Math.hypot(...delta);
+    if(length<1e-9)throw Error('STEP: zero length edge');
+    const vector=add("VECTOR('',"+dir(delta.map(x=>x/length))+",1.)");
+    curve=add("LINE('',"+q[0]+","+vector+")")
+   }
    return add("EDGE_CURVE('',"+vtx(q[0])+","+vtx(q.at(-1))+","+(curve||spline(q,d))+",.T.)")
   }
   for(const L of loops(g)){
    const circle=L.sh.r&&!g.flex;
-   const N=L.ps.length,split=circle?2:Math.min(N,Math.max(4,g.z||Math.ceil(N/40)));
+   // A whole tooth as one C0 spline surface can make a CAD mesher refine
+   // the entire face at every kink. A straight extrusion is already planar
+   // between successive profile points. Keep those very same points.
+   const planar=!circle&&!g.twist&&!g.bevel&&!g.stations;
+   const N=L.ps.length,split=circle?2:planar?N:Math.min(N,Math.max(4,g.z||Math.ceil(N/40)));
    const cuts=Array.from({length:split+1},(_,i)=>Math.round(i*N/split));
    function P(i,band,t){return world(g,vertex(g,L,i,band,t))}
    function contour(band,t){
@@ -110,6 +120,11 @@ export function stepFile(gs,detail){
       const sh=g.stations?band[3]:L.sh;
       let q=world(g,[sh.x,-sh.y,0]),axisId=axis(q,nz,nx);
       surface=add("CYLINDRICAL_SURFACE('',"+axisId+","+val(sh.r)+")")
+     }else if(planar){
+      const p=P(k,band,0),d=P(k+1,band,0).map((v,i)=>v-p[i]);
+      const length=Math.hypot(...d),x=d.map(v=>v/length);
+      const z=x.map((_,i)=>x[(i+1)%3]*nz[(i+2)%3]-x[(i+2)%3]*nz[(i+1)%3]);
+      surface=add("PLANE('',"+axis(p,z,x)+")")
      }else{
       let grid=Array.from({length:cuts[k+1]-cuts[k]+1},(_,j)=>column(cuts[k]+j).map(pid));
       const [u,uk]=knots(grid.length),[v,vk]=knots(grid[0].length,degree);

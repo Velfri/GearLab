@@ -93,6 +93,15 @@ The diagrams in the panel display bearing diameters and widths, the position of 
 
 ## Files
 
+### Printing with GearLab 2.9
+
+Choose **Export → 3MF** for Bambu Studio. This is the initial export format in 3D view. For 3MF and STL, the dialog estimates the triangle count for the selected part, layout or assembly.
+
+* **As modeled** keeps the original contours. Use it to check contact or preserve small clearances.
+* **Compact** resamples the cross section with a target chord error of 0.01 mm. This is a sampled profile estimate. Spatial errors and print tolerances can differ. Both modes use the same bore resolution.
+
+Straight extrusions now use planar STEP faces between profile points. Holes stay cylindrical and helical surfaces use splines. The STEP file can be larger. The importing program determines the final triangle count. Print gears separately when the assembled flanks touch.
+
 Ctrl+S saves the current design and visualization settings as a `.gl` file. This is a JSON-based GearLab format that includes a version field. Ctrl+O opens `.gl` files as well as legacy `.json` projects. Examples can be found in the application menu and the `examples` folder.
 
 | Format | Content |
