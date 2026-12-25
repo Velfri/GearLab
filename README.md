@@ -1,6 +1,6 @@
 # GearLab
 
-[Open GearLab](https://velfri.github.io/GearLab/) | [Українська версія](README.md)
+[Open GearLab](https://velfri.github.io/GearLab/) | [Українська версія](README.uk.md)
 
 Mechanical gear designer with 2D drawing, 3D animation and export to STEP, STL, 3MF, SVG, DXF and DWG. The interface is available in Ukrainian and English.
 
